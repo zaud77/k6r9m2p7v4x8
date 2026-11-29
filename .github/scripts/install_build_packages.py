@@ -1,5 +1,6 @@
 import argparse
 import contextlib
+from datetime import datetime, timedelta, timezone
 import http.server
 import ipaddress
 import json
@@ -18,7 +19,7 @@ import urllib.request
 
 
 HOSTS = {'archive.ubuntu.com', 'security.ubuntu.com', 'ports.ubuntu.com',
-         'old-releases.ubuntu.com', 'deb.debian.org', 'security.debian.org'}
+         'old-releases.ubuntu.com', 'snapshot.ubuntu.com', 'deb.debian.org', 'security.debian.org'}
 
 
 def resolve(host):
@@ -101,8 +102,14 @@ def sources(release, architecture, archived=False):
     if not re.fullmatch('[a-z]+', codename):
         raise ValueError('Unsupported distribution codename')
     if distro == 'ubuntu':
-        host = 'old-releases.ubuntu.com/ubuntu' if archived else (
-            'archive.ubuntu.com/ubuntu' if architecture in ('amd64', 'i386') else 'ports.ubuntu.com/ubuntu-ports')
+        if archived and architecture in ('amd64', 'i386') and codename in ('noble', 'resolute', 'plucky'):
+            date = ('20260114T000000Z' if codename == 'plucky' else
+                    (datetime.now(timezone.utc) - timedelta(days=1)).strftime('%Y%m%dT000000Z'))
+            host = 'snapshot.ubuntu.com/ubuntu/' + date
+        elif archived:
+            host = 'old-releases.ubuntu.com/ubuntu'
+        else:
+            host = 'archive.ubuntu.com/ubuntu' if architecture in ('amd64', 'i386') else 'ports.ubuntu.com/ubuntu-ports'
         security = host if archived or architecture not in ('amd64', 'i386') else 'security.ubuntu.com/ubuntu'
         return ''.join('deb https://' + site + ' ' + suite + ' main restricted universe multiverse\n'
                        for site, suite in ((host, codename), (host, codename + '-updates'), (security, codename + '-security')))
@@ -159,17 +166,23 @@ def install(packages):
     release = platform.freedesktop_os_release()
     architecture = subprocess.check_output(['dpkg', '--print-architecture'], text=True).strip()
     routes = [False, True] if release.get('ID') == 'ubuntu' else [False]
-    for archived in routes:
-        with package_directory() as root, proxy() as address:
+    fallbacks = [(archived, True) for archived in routes]
+    if (release.get('ID') == 'ubuntu' and release.get('VERSION_CODENAME') in ('noble', 'resolute')
+            and architecture in ('amd64', 'i386')):
+        fallbacks.insert(0, (True, False))
+    for archived, use_proxy in fallbacks:
+        with package_directory() as root, (proxy() if use_proxy else contextlib.nullcontext()) as address:
             root.chmod(0o755)
             lists = root / 'lists'
             (lists / 'partial').mkdir(parents=True)
             source = root / 'sources.list'
             source.write_text(sources(release, architecture, archived))
             options = ['-o', 'Dir::Etc::sourcelist=' + str(source), '-o', 'Dir::Etc::sourceparts=-',
-                       '-o', 'Dir::State::lists=' + str(lists), '-o', 'Acquire::https::Proxy=' + address]
-            print('Retrying signed official package sources with scoped HTTPS DNS' +
-                  (' (archived release)' if archived else ''), flush=True)
+                       '-o', 'Dir::State::lists=' + str(lists)]
+            if address:
+                options.extend(('-o', 'Acquire::https::Proxy=' + address))
+            print('Retrying signed official package sources' + (' (alternate archive)' if archived else '') +
+                  (' with scoped HTTPS DNS' if address else ''), flush=True)
             if not apt(['update', '-qq'], options, seconds=90):
                 continue
             missing = [p for p in packages if not installed(p)]
