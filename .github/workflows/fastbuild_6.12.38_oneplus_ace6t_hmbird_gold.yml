@@ -109,6 +109,31 @@ run-name: 6.12.38 Ace6T 金标风驰 · ${{ inputs.device_serial || '手动构�
         required: true
         type: boolean
         default: 'false'
+      zram_default_algorithm:
+        description: ZRAM 默认压缩算法
+        type: choice
+        default: default
+        options:
+        - default
+        - lzo-rle
+        - lz4
+        - zstd
+        - lz4kd
+        - lz4kd_n
+      zram_size_gib:
+        description: ZRAM 大小（GiB）
+        type: choice
+        default: default
+        options:
+        - default
+        - '4'
+        - '6'
+        - '8'
+        - '10'
+        - '12'
+        - '16'
+        - '24'
+        - '32'
       kernel_suffix:
         description: 内核后缀(留空默认,开头别加连字符,勿加空格等影响指令运行的保留字符)
         required: false
@@ -171,6 +196,8 @@ jobs:
         baseband_guard: ${{ inputs.baseband_guard }}
         ccache_update: ${{ inputs.ccache_update }}
         ccache_debug: ${{ inputs.ccache_debug }}
+        zram_default_algorithm: ${{ inputs.zram_default_algorithm }}
+        zram_size_gib: ${{ inputs.zram_size_gib }}
         kernel_suffix: ${{ inputs.kernel_suffix }}
         build_date: ${{ inputs.build_date }}
         blacklist_modules: ${{ inputs.blacklist_modules }}
