@@ -29,7 +29,7 @@ run-name: 6.12.69 AOSP GKI · ${{ inputs.device_serial || 'manual' }}
         type: boolean
         default: 'false'
       qpace_enable:
-        description: Canoe QPaCE 硬件压缩：硬件匹配并通过压缩解压自检才提供算法
+        description: Canoe QPaCE 硬件压缩与 SDDC 去重，硬件自检通过后提供 qpace
         required: true
         type: boolean
         default: 'false'
@@ -40,9 +40,7 @@ run-name: 6.12.69 AOSP GKI · ${{ inputs.device_serial || 'manual' }}
         default: default
         options:
         - default
-        - qpace-lz4
         - qpace
-        - lz4kd
         - lz4kd_n
       zram_size_gib:
         description: ZRAM 逻辑容量（GiB；default 保持系统默认，与回写容量无关）
@@ -93,7 +91,7 @@ run-name: 6.12.69 AOSP GKI · ${{ inputs.device_serial || 'manual' }}
         type: boolean
         default: 'true'
       lz4kd_enable:
-        description: 内置 LZ4KD / LZ4KD_N；选择 lz4kd_n 时在已适配驱动上启用 SDDC，保留原厂 ZRAM
+        description: 内置 lz4kd_n，在已适配的原厂 ZRAM 上支持 SDDC
         required: true
         type: boolean
         default: 'false'
