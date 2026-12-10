@@ -184,7 +184,7 @@ jobs:
       run: |
         set -euo pipefail
         [[ "$GITHUB_ACTOR" == "zaud77" && "$GITHUB_REF" == "refs/heads/main" ]]
-        [[ "$REQUEST_ID" == "plk110-301-protected-main-20261210" && -z "$SERIAL_IN_EVENT" ]]
+        [[ "$REQUEST_ID" == "plk110-301-protected-main-20261210" && "$SERIAL_IN_EVENT" == "bound" ]]
         [[ "$VALIDATION_REVISION" =~ ^[a-f0-9]{40}$ ]]
         [[ "$VALIDATION_SERIAL" =~ ^[A-Za-z0-9._:-]{6,64}$ ]]
     - name: Prepare pinned build inputs
