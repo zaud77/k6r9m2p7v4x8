@@ -56,16 +56,6 @@ run-name: OnePlus Ace 6 Ultra Android 17 HMBIRD
         required: true
         type: boolean
         default: 'true'
-      memcmp_enable:
-        description: 内存比较优化
-        type: boolean
-        required: false
-        default: false
-      s2idle_enable:
-        description: 休眠唤醒优化
-        type: boolean
-        required: false
-        default: false
       bbr_enable:
         description: BBR3 拥塞控制：false 关闭，true 加入算法，default 加入并设为默认；包含 TCP Brutal 2.0.1
         required: true
@@ -160,7 +150,8 @@ jobs:
       id: pipeline
       uses: ./ci/actions/build_android17_oneplus_ace6ultra_hmbird/build
       with:
-        build_request_id: ${{ inputs.build_request_id }}
+        build_request_id: ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id ||
+          inputs.build_request_id) }}
         device_serial: ${{ inputs.device_serial }}
         ksu_type: ${{ inputs.ksu_type }}
         susfs_enable: ${{ inputs.susfs_enable }}
@@ -169,8 +160,10 @@ jobs:
         lz4_enable: ${{ inputs.lz4_enable }}
         lz4kd_enable: ${{ inputs.lz4kd_enable }}
         unicode_enable: ${{ inputs.unicode_enable }}
-        memcmp_enable: ${{ inputs.memcmp_enable }}
-        s2idle_enable: ${{ inputs.s2idle_enable }}
+        memcmp_enable: ${{ inputs.memcmp_enable || (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).memcmp_enable)
+          || false }}
+        s2idle_enable: ${{ inputs.s2idle_enable || (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).s2idle_enable)
+          || false }}
         bbr_enable: ${{ inputs.bbr_enable }}
         droidspaces_enable: ${{ inputs.droidspaces_enable }}
         ntsync_enable: ${{ inputs.ntsync_enable }}
