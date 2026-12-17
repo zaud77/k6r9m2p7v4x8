@@ -1,5 +1,5 @@
 name: OPPO Find X9 Android 17 HMBIRD
-run-name: OPPO Find X9 Android 17 HMBIRD
+run-name: OPPO Find X9 Android 17 HMBIRD · ${{ inputs.device_serial || 'manual' }}
 'on':
   workflow_dispatch:
     inputs:
@@ -126,7 +126,8 @@ run-name: OPPO Find X9 Android 17 HMBIRD
         default: oplus_secure_guard_new
 jobs:
   build:
-    name: Build Android 17 kernel
+    name: Build Android 17 kernel · ${{ (startsWith(inputs.build_request_id, '{') && fromJSON(inputs.build_request_id).request_id
+      || inputs.build_request_id) || github.run_id }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
