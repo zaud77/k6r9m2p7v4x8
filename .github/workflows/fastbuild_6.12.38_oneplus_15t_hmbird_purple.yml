@@ -56,6 +56,16 @@ run-name: 6.12.38 一加15T 紫标风驰 · ${{ inputs.device_serial || '手动�
         required: true
         type: boolean
         default: 'true'
+      memcmp_enable:
+        description: 内存比较优化
+        type: boolean
+        required: false
+        default: false
+      s2idle_enable:
+        description: 休眠唤醒优化
+        type: boolean
+        required: false
+        default: false
       bbr_enable:
         description: BBR3 拥塞控制：false 关闭，true 加入算法，default 加入并设为默认；包含 TCP Brutal 2.0.1
         required: true
@@ -186,6 +196,8 @@ jobs:
         lz4_enable: ${{ inputs.lz4_enable }}
         lz4kd_enable: ${{ inputs.lz4kd_enable }}
         unicode_enable: ${{ inputs.unicode_enable }}
+        memcmp_enable: ${{ inputs.memcmp_enable }}
+        s2idle_enable: ${{ inputs.s2idle_enable }}
         bbr_enable: ${{ inputs.bbr_enable }}
         droidspaces_enable: ${{ inputs.droidspaces_enable }}
         ntsync_enable: ${{ inputs.ntsync_enable }}
